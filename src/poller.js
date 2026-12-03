@@ -61,7 +61,7 @@ async function checkLiveGames(client) {
             .setStyle(ButtonStyle.Link)
             .setURL(spectateUrl(player.gameName, player.tagLine)),
         );
-        await channel.send({ content: `<@${userId}> ${line}`, components: [row] });
+        await channel.send({ content: line, components: [row] });
       } catch (err) {
         console.error(`[live] ${guildId}/${player.gameName}#${player.tagLine}:`, err.message);
       }
@@ -121,7 +121,7 @@ async function checkDailyRecap(client) {
       const rankStr = r.rankData
         ? `${TIER_FR[r.rankData.tier] ?? r.rankData.tier} ${r.rankData.rank ?? ''} · ${r.rankData.lp} LP`.trim()
         : '*Non classé*';
-      lines.push(`${medal} <@${r.userId}> — ${rankStr}`);
+      lines.push(`${medal} **${r.name}** — ${rankStr}`);
     });
 
     const last = rankings[rankings.length - 1];
@@ -204,7 +204,7 @@ export async function pollOnce(client) {
 
               const summary = await buildSummary(match, player.puuid, player, lpInfo);
               if (summary) {
-                await channel.send({ content: `<@${userId}>`, embeds: [summary.embed] });
+                await channel.send({ embeds: [summary.embed] });
               }
             }
             player.lastMatchId = matchId;
