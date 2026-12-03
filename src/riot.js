@@ -63,6 +63,21 @@ export async function getMatch(matchId) {
   return match;
 }
 
+// --- League v4 (rang & LP) ---
+const QUEUE_TYPE = { 420: 'RANKED_SOLO_5x5', 440: 'RANKED_FLEX_SR' };
+
+export async function getRankedEntry(summonerId, queueId) {
+  try {
+    const entries = await riotFetch(
+      `${PLATFORM}/lol/league/v4/entries/by-summoner/${encodeURIComponent(summonerId)}`,
+    );
+    return entries.find((e) => e.queueType === (QUEUE_TYPE[queueId] ?? 'RANKED_SOLO_5x5')) ?? null;
+  } catch (err) {
+    if (err.status === 404) return null;
+    throw err;
+  }
+}
+
 // --- Spectator v5 ---
 /** Retourne la game en cours ou null si le joueur n'est pas en jeu. */
 export async function getActiveGame(puuid) {

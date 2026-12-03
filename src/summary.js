@@ -3,6 +3,12 @@ import { EmbedBuilder } from 'discord.js';
 import { analyzeMatch, situation, ROLE_LABELS } from './score.js';
 import { buildVerdict } from './phrases.js';
 import { RANKED_QUEUES, championIconUrl } from './riot.js';
+
+const TIER_FR = {
+  IRON: 'Fer', BRONZE: 'Bronze', SILVER: 'Argent', GOLD: 'Or',
+  PLATINUM: 'Platine', EMERALD: 'Émeraude', DIAMOND: 'Diamant',
+  MASTER: 'Master', GRANDMASTER: 'Grand Master', CHALLENGER: 'Challenger',
+};
 import { dpmProfileUrl } from './dpm.js';
 
 const TIER_EMOJI = { catastrophe: '💀', nul: '🤡', moyen: '😐', bon: '🔥', goat: '🐐' };
@@ -27,7 +33,7 @@ export function isRemake(match) {
 /**
  * @returns {Promise<{ embed: EmbedBuilder, verdict: object } | null>}
  */
-export async function buildSummary(match, puuid, account) {
+export async function buildSummary(match, puuid, account, lpInfo = null) {
   const analysis = analyzeMatch(match);
 
   const sit = situation(analysis, puuid);
@@ -65,20 +71,25 @@ export async function buildSummary(match, puuid, account) {
         inline: true,
       },
       { name: 'Vision', value: `**${p.visionScore}** score\n${p.wardsPlaced} wards · ${p.wardsKilled} détruites`, inline: true },
-      {
-        name: 'Multikills',
-        value:
-          [
-            p.pentaKills && `${p.pentaKills} penta`,
-            p.quadraKills && `${p.quadraKills} quadra`,
-            p.tripleKills && `${p.tripleKills} triple`,
-            p.doubleKills && `${p.doubleKills} double`,
-          ]
-            .filter(Boolean)
-            .join('\n') || 'aucun',
-        inline: true,
-      },
     )
+  if (lpInfo) {
+    const tierFr = TIER_FR[lpInfo.tier] ?? lpInfo.tier;
+    const rankStr = lpInfo.rank ? `${tierFr} ${lpInfo.rank}` : tierFr;
+    let val = `**${rankStr} — ${lpInfo.lp} LP**`;
+    if (lpInfo.delta !== null) {
+      const sign = lpInfo.delta >= 0 ? '+' : '';
+      const arrow = lpInfo.delta >= 0 ? '🟢' : '🔴';
+      val += `\n${arrow} ${sign}${lpInfo.delta} LP`;
+      if (lpInfo.sessionDelta !== null) {
+        const ssign = lpInfo.sessionDelta >= 0 ? '+' : '';
+        val += ` · Session : **${ssign}${lpInfo.sessionDelta} LP**`;
+      }
+    }
+    const queueLabel = lpInfo.queueType === 'RANKED_FLEX_SR' ? 'Rang (Flex)' : 'Rang (Solo/Duo)';
+    embed.addFields({ name: queueLabel, value: val, inline: true });
+  }
+
+  embed
     .setFooter({ text: 'Score calculé à partir des stats Riot · profil complet sur dpm.lol' })
     .setTimestamp(match.info.gameEndTimestamp ?? match.info.gameCreation ?? Date.now());
 
