@@ -20,7 +20,7 @@ let running = false;
 const announcedGames = new Map();
 
 function spectateUrl(gameName, tagLine) {
-  return `https://www.porofessor.gg/live/euw1/${encodeURIComponent(gameName)}%23${encodeURIComponent(tagLine)}`;
+  return `https://op.gg/summoners/euw/${encodeURIComponent(gameName)}-${encodeURIComponent(tagLine)}/ingame`;
 }
 
 async function checkLiveGames(client) {
@@ -163,9 +163,12 @@ export async function pollOnce(client) {
             if (RANKED_QUEUES[match.info.queueId] && !isRemake(match)) {
               // Fetch rang & LP via summonerId extrait du match
               let lpInfo = null;
-              const participant = match.info.participants.find((p) => p.puuid === puuid);
-              const summonerId = participant?.summonerId;
-              if (summonerId && !player.summonerId) { player.summonerId = summonerId; store.save(); }
+              const participant = match.info.participants.find((p) => p.puuid === player.puuid);
+              if (participant?.summonerId && !player.summonerId) {
+                player.summonerId = participant.summonerId;
+                store.save();
+              }
+              const summonerId = player.summonerId;
               if (summonerId) {
                 try {
                   const entry = await getRankedEntry(summonerId, match.info.queueId);
