@@ -16,13 +16,6 @@ function scoreBar(score) {
   return '▰'.repeat(full) + '▱'.repeat(10 - full);
 }
 
-function playerLine(pl, highlightPuuid) {
-  const p = pl.p;
-  const name = p.riotIdGameName ?? p.summonerName ?? '?';
-  const line = `\`${pl.score.toFixed(1).padStart(4)}\` ${p.championName} · ${p.kills}/${p.deaths}/${p.assists} · ${name}`;
-  return p.puuid === highlightPuuid ? `**➜ ${line}**` : line;
-}
-
 /** Une game est-elle un remake / trop courte pour être jugée ? */
 export function isRemake(match) {
   return (
@@ -48,11 +41,8 @@ export async function buildSummary(match, puuid, account) {
   const role = ROLE_LABELS[p.teamPosition] ?? p.teamPosition ?? '';
   const queue = RANKED_QUEUES[match.info.queueId] ?? 'Game';
 
-  const lines = [`## ${TIER_EMOJI[verdict.tier]} ${verdict.personal}`, `> ${verdict.team}`];
+  const lines = [`# ${TIER_EMOJI[verdict.tier]} ${verdict.personal}`];
   if (verdict.bonus) lines.push(`-# ${verdict.bonus}`);
-
-  const allies = analysis.players.filter((x) => x.p.teamId === p.teamId);
-  const enemies = analysis.players.filter((x) => x.p.teamId !== p.teamId);
 
   const embed = new EmbedBuilder()
     .setColor(p.win ? 0x2ecc71 : 0xe74c3c)
@@ -87,14 +77,6 @@ export async function buildSummary(match, puuid, account) {
             .filter(Boolean)
             .join('\n') || 'aucun',
         inline: true,
-      },
-      {
-        name: `Ta team · moy. ${sit.teamAvg.toFixed(1)}`,
-        value: allies.sort((a, b) => b.score - a.score).map((x) => playerLine(x, puuid)).join('\n'),
-      },
-      {
-        name: `En face · moy. ${sit.enemiesAvg.toFixed(1)}`,
-        value: enemies.sort((a, b) => b.score - a.score).map((x) => playerLine(x)).join('\n'),
       },
     )
     .setFooter({ text: 'Score calculé à partir des stats Riot · profil complet sur dpm.lol' })

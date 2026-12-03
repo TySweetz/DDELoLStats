@@ -1,5 +1,6 @@
-// Client minimal pour l'API Riot (EUW -> routage régional "europe").
+// Client minimal pour l'API Riot (EUW -> routage régional "europe" / plateforme "euw1").
 const REGIONAL = 'https://europe.api.riotgames.com';
+const PLATFORM = 'https://euw1.api.riotgames.com';
 
 export const RANKED_QUEUES = {
   420: 'Ranked Solo/Duo',
@@ -60,6 +61,17 @@ export async function getMatch(matchId) {
   matchCache.set(matchId, match);
   if (matchCache.size > 200) matchCache.delete(matchCache.keys().next().value);
   return match;
+}
+
+// --- Spectator v5 ---
+/** Retourne la game en cours ou null si le joueur n'est pas en jeu. */
+export async function getActiveGame(puuid) {
+  try {
+    return await riotFetch(`${PLATFORM}/lol/spectator/v5/active-games/by-summoner/${puuid}`);
+  } catch (err) {
+    if (err.status === 404) return null;
+    throw err;
+  }
 }
 
 // --- Data Dragon (icônes de champions) ---

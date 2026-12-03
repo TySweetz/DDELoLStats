@@ -1,14 +1,70 @@
 // Vérifie régulièrement si les joueurs inscrits ont fini une nouvelle game ranked.
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import * as store from './store.js';
-import { getRecentRankedMatchIds, getMatch, RANKED_QUEUES } from './riot.js';
+import { getRecentRankedMatchIds, getMatch, RANKED_QUEUES, getActiveGame } from './riot.js';
 import { buildSummary, isRemake } from './summary.js';
+import { LIVE_GAME, pick } from './phrases.js';
 
 let running = false;
+
+// puuid:guildId -> gameId déjà annoncé (évite de réposter si le bot restart en cours de game)
+const announcedGames = new Map();
+
+function spectateUrl(gameName, tagLine) {
+  return `https://www.porofessor.gg/live/euw1/${encodeURIComponent(gameName)}%23${encodeURIComponent(tagLine)}`;
+}
+
+async function checkLiveGames(client) {
+  // gameData par puuid pour ne faire qu'un seul appel API par joueur unique
+  const gameByPuuid = new Map();
+
+  for (const [guildId, g] of store.allGuilds()) {
+    if (!g.channelId) continue;
+    const channel = await client.channels.fetch(g.channelId).catch(() => null);
+    if (!channel) continue;
+
+    for (const [userId, player] of Object.entries(g.players)) {
+      const key = `${player.puuid}:${guildId}`;
+      try {
+        if (!gameByPuuid.has(player.puuid)) {
+          gameByPuuid.set(player.puuid, await getActiveGame(player.puuid));
+        }
+        const game = gameByPuuid.get(player.puuid);
+
+        if (!game || !RANKED_QUEUES[game.gameQueueConfigId]) {
+          announcedGames.delete(key);
+          continue;
+        }
+
+        // Ne pas ré-annoncer la même game, ni une game déjà bien avancée (redémarrage bot)
+        if (announcedGames.get(key) === game.gameId) continue;
+        if (game.gameLength > 10 * 60) {
+          announcedGames.set(key, game.gameId);
+          continue;
+        }
+
+        announcedGames.set(key, game.gameId);
+
+        const line = pick('live', LIVE_GAME).replace('{name}', player.gameName);
+        const row = new ActionRowBuilder().addComponents(
+          new ButtonBuilder()
+            .setLabel('👁 Regarder en direct')
+            .setStyle(ButtonStyle.Link)
+            .setURL(spectateUrl(player.gameName, player.tagLine)),
+        );
+        await channel.send({ content: `<@${userId}> ${line}`, components: [row] });
+      } catch (err) {
+        console.error(`[live] ${guildId}/${player.gameName}#${player.tagLine}:`, err.message);
+      }
+    }
+  }
+}
 
 export async function pollOnce(client) {
   if (running) return; // la vérif précédente n'est pas finie
   running = true;
   try {
+    await checkLiveGames(client);
     const idsCache = new Map(); // un même joueur peut être inscrit sur plusieurs serveurs
     for (const [guildId, g] of store.allGuilds()) {
       if (!g.channelId) continue;

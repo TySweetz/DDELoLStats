@@ -30,6 +30,16 @@ export const PERSONAL = {
       "{score}/10. Le report \"Intentional feeding\" s'écrit tout seul.",
       "T'as été un sac de gold sur pattes. L'ennemi te remercie pour les {d} shutdowns.",
       "Franchement va jouer à Candy Crush, là au moins les bonbons se défendent pas.",
+      "{d} morts. T'es une prostituée pour l'équipe adverse, t'arrêtes pas de leur donner du gold.",
+      "Espèce de déchet ambulant. {score}/10, même ta mère aurait honte.",
+      "T'es la raison pour laquelle certains joueurs arrêtent LoL. {score}/10, enculé.",
+      "{score}/10. J'ai vu des bots de tuto jouer mieux. T'es une honte pour ta famille.",
+      "Tes mates te détestent. Moi aussi. Tout le monde te déteste. {score}/10.",
+      "T'as contribué à cette game exactement comme une merde sur un trottoir contribue à la ville.",
+      "T'as passé combien d'heures sur ce jeu pour finir à {score}/10 ? C'est une tragédie humaine.",
+      "Statistiquement, un singe qui appuie au hasard fait mieux que toi. C'est prouvé.",
+      "{k}/{d}/{a}. Honte à toi et tes descendants.",
+      "Pauvre type. {score}/10.",
     ],
   },
   // 3 <= score < 5
@@ -41,6 +51,8 @@ export const PERSONAL = {
       "Ton apport à la victoire : présent sur la photo de groupe.",
       "Tu t'es fait porter comme un sac de courses. {score}/10.",
       "Victoire chanceuse, perf dégueulasse. On prend quand même.",
+      "T'as gagné avec {score}/10. Tes mates ont porté ton cadavre pourrissant jusqu'à la victoire. Dis merci, inutile.",
+      "Victoire. Toi t'as rien fait. T'es un parasite avec un compte LoL.",
     ],
     loss: [
       "{score}/10. Pas le pire, mais franchement pas loin.",
@@ -51,6 +63,10 @@ export const PERSONAL = {
       "T'étais là. C'est tout ce qu'on peut dire de positif.",
       "Moins de dégâts qu'une tourelle au repos. {score}/10.",
       "Si t'avais AFK, la game aurait peut-être été plus serrée.",
+      "T'as l'air de découvrir le jeu à chaque game. Spoiler : ça fait {d} morts que t'as pas compris.",
+      "Hardstuck à vie. Pas à cause du matchmaking. À cause de toi.",
+      "Dans 10 ans t'auras toujours ce même elo et tu sauras pourquoi : c'est toi le problème.",
+      "Le seul truc que t'arrives à carry c'est la déception de tes mates.",
     ],
   },
   // 5 <= score < 6.5
@@ -227,12 +243,18 @@ export const SPECIALS = [
       "{d} morts. L'ennemi a eu un abonnement à ta tête.",
       "{d} morts. T'as passé plus de temps à la fontaine qu'à la Faille.",
       "{d} morts, faudrait penser à acheter des yeux.",
+      "{d} morts. T'es une prostituée pour l'équipe adverse, t'arrêtes pas de leur donner du gold.",
+      "{d} morts. T'as transformé ta lane en fast food pour les ennemis. Menu complet, boisson comprise.",
+      "{d} morts. T'as donné tellement d'avantage à l'adversaire qu'il devrait te payer un loyer.",
     ],
   },
   {
     id: 'deathless',
     when: ({ me }) => me.p.deaths === 0 && me.p.kills + me.p.assists >= 5,
-    lines: ["0 mort. Immortel. Ou alors t'as juste jamais été là, on sait pas."],
+    lines: [
+      "0 mort. Immortel. Ou alors t'as juste jamais été là, on sait pas.",
+      "0 mort. Soit t'as joué en dieu, soit t'as fait le mort dans un buisson. On sait pas.",
+    ],
   },
   {
     id: 'low_cs',
@@ -240,12 +262,17 @@ export const SPECIALS = [
     lines: [
       "{csmin} cs/min. Les sbires t'ont dit merci de les laisser vivre.",
       "{cs} cs. T'as confondu farm et méditation ?",
+      "{cs} CS. Les sbires avaient plus de valeur que toi dans cette game.",
+      "{csmin} cs/min. Même un joueur les yeux fermés farm mieux que ça. Ta mère aurait honte.",
     ],
   },
   {
     id: 'high_cs',
     when: ({ me }) => me.csPerMin >= 8.5,
-    lines: ["{csmin} cs/min, machine à farm. Ça change de ton CV."],
+    lines: [
+      "{csmin} cs/min, machine à farm. Ça change de ton CV.",
+      "{csmin} cs/min. Au moins t'as pas raté les sbires, eux ils se défendaient pas.",
+    ],
   },
   {
     id: 'blind',
@@ -253,28 +280,61 @@ export const SPECIALS = [
     lines: [
       "{vision} de vision. Tu jouais les yeux fermés ? Les wards c'est gratuit.",
       "Score de vision : {vision}. Même Lee Sin voit mieux que toi.",
+      "{vision} de vision. T'es support ou t'es en train de jouer à cache-cache ?",
+      "{vision} de vision. T'as passé la game dans le brouillard comme ta carrière LoL.",
     ],
   },
   {
     id: 'afk_farm',
     when: ({ me }) => me.kp < 0.3 && me.p.teamPosition !== 'TOP',
-    lines: ["{kp}% de participation. T'étais où pendant les fights, au McDo ?"],
+    lines: [
+      "{kp}% de participation. T'étais où pendant les fights, au McDo ?",
+      "{kp}% de KP. T'as regardé tes mates mourir depuis ta lane comme depuis un balcon.",
+      "{kp}% de participation. T'aurais pu AFK, ça aurait rien changé. Enculé.",
+    ],
   },
   {
     id: 'top_dmg',
     when: ({ me }) => me.topDamage,
-    lines: ["Plus gros dégâts de la game ({dmg}). Au moins tu tapes."],
+    lines: [
+      "Plus gros dégâts de la game ({dmg}). Au moins tu tapes.",
+      "{dmg} dégâts, meilleur de la game. C'est le seul truc bien que t'aies fait.",
+    ],
   },
   {
     id: 'zero_kill',
     when: ({ me }) => me.p.kills === 0 && me.p.teamPosition !== 'UTILITY',
-    lines: ["0 kill. Pacifiste convaincu ?"],
+    lines: [
+      "0 kill. Pacifiste convaincu ?",
+      "0 kill. T'as joué support sans le dire à personne.",
+      "0 kill. Raté. Comme ta vie.",
+    ],
   },
   {
     id: 'first_blood',
     when: ({ me }) => me.p.firstBloodKill,
-    lines: ["First blood pour toi. C'est déjà ça."],
+    lines: [
+      "First blood pour toi. C'est déjà ça.",
+      "First blood. Et après ? {k}/{d}/{a}. T'as géré le début et raté le reste.",
+    ],
   },
+];
+
+// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 4) LIVE GAME — annonce quand un joueur lance une ranked
+// ---------------------------------------------------------------------------
+export const LIVE_GAME = [
+  '**{name}** vient de lancer une ranked — allez regarder ce bouffon se faire détruire.',
+  '**{name}** est en jeu. Quelqu\'un prévient l\'équipe adverse qu\'ils ont gagné ?',
+  'Les paris sont ouverts : **{name}** vient de lancer une ranked.',
+  'Alerte rouge : **{name}** est en train d\'inting en direct.',
+  '**{name}** pense qu\'il peut gagner. Adorable. Regardez la réalité le rattraper.',
+  'Minute de silence pour les mates de **{name}**. Ils savent pas encore.',
+  '**{name}** est en ranked. Les bookmakers donnent 20% de win.',
+  '**{name}** a lancé une game. Ses ennemis viennent de récupérer du LP gratuit.',
+  'Oh non. **{name}** est en jeu. Ses mates vont tellement souffrir.',
+  'Signal faible : **{name}** vient d\'entrer en ranked. Courage aux 4 autres.',
 ];
 
 // ---------------------------------------------------------------------------
